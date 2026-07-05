@@ -45,6 +45,8 @@ namespace ConsoleTUI {
         private List<OutputObject> _output = [];
         private string _input = "";
 
+        private List<Task> _tasks = [];
+
         /// <summary>Fired when the user presses Enter. The event args carry the submitted input text.</summary>
         public event EventHandler<InputEventArgs>? OnInputSubmitted;
 
@@ -53,8 +55,8 @@ namespace ConsoleTUI {
 
         /// <summary>Starts the TUI, launching background threads for rendering and input handling.</summary>
         public TUI() {
-            Task.Run(() => DetectChanges());
-            Task.Run(() => Update());
+            _tasks.Add(Task.Run(() => DetectChanges()));
+            _tasks.Add(Task.Run(() => Update()));
         }
 
         /// <summary>Appends a message to the history using the default white-on-black colors.</summary>
@@ -148,6 +150,17 @@ namespace ConsoleTUI {
         /// <summary>Resets the console colors to white-on-black.</summary>
         private void ResetConsoleColor() {
             SetConsoleColor(ConsoleColor.White, ConsoleColor.Black);
+        }
+
+        /// <summary>Stops the background threads, waits for them to finish, disposes their tasks, and resets the console.</summary>
+        ~TUI() {
+            _isRunning = false;
+            Task.WaitAll([.. _tasks]);
+            foreach (Task task in _tasks) {
+                task.Dispose();
+            }
+            Console.Clear();
+            ResetConsoleColor();
         }
     }
 }
