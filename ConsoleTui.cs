@@ -112,6 +112,7 @@ namespace ConsoleTUI {
             Console.SetCursorPosition(2 + _input.Length, realBufferHeight + 1);
         }
 
+        /// <summary>Displays a warning message when the terminal window is too small to render the TUI.</summary>
         private void DrawWarning() {
             Console.WriteLine();
             Console.WriteLine(" -- Window height is too small --");
